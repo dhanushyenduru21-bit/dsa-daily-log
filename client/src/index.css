@@ -1,0 +1,43 @@
+/* Simple, clean styles for forms and buttons.
+   Default Vite styles removed. */
+
+body {
+  margin: 0;
+  font-family: sans-serif;
+}
+
+.form-page {
+  max-width: 400px;
+  margin: 2rem auto;
+  padding: 1rem;
+  border: 1px solid #e5e4e7;
+  border-radius: 8px;
+  background: #fff;
+}
+
+label {
+  display: block;
+  margin-top: 1rem;
+  font-weight: bold;
+}
+
+input {
+  width: 100%;
+  padding: 0.5rem;
+  margin-top: 0.25rem;
+  box-sizing: border-box;
+}
+
+button {
+  width: 100%;
+  padding: 0.6rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.error {
+  color: #d93025;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}

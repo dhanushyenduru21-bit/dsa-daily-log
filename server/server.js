@@ -22,6 +22,10 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
 });
 
+// Routes
+app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/problems', require('./routes/problemRoutes'));
+
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {

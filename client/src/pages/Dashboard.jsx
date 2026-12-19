@@ -20,9 +20,8 @@ export default function Dashboard() {
   const [isEditing, setIsEditing] = useState(false)
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' })
 
-  // Load problems on mount / after changes
+  // Load problems (spinner only on the very first load)
   const loadProblems = async () => {
-    setLoading(true)
     try {
       const res = await api.get('/problems')
       setProblems(res.data)
@@ -38,7 +37,7 @@ export default function Dashboard() {
   // Toast helper
   const showToast = (message, type = 'success') => {
     setToast({ show: true, message, type })
-    setTimeout(() => setToast({ ...toast, show: false }), 3000)
+    setTimeout(() => setToast((t) => ({ ...t, show: false })), 3000)
   }
 
   // Filters & search
@@ -87,7 +86,7 @@ export default function Dashboard() {
     }
   }
 
-  // Close modal + refresh
+  // Close modal + refresh the list
   const handleClose = () => {
     setCurrentProblem(null)
     setIsAdding(false)
@@ -95,8 +94,10 @@ export default function Dashboard() {
     loadProblems()
   }
 
+  // After a successful add/edit: show a message and close the modal
   const onSave = () => {
-    // loadProblems is called by handleClose after modal closes
+    showToast(currentProblem ? 'Problem updated' : 'Problem added', 'success')
+    handleClose()
   }
 
   if (loading) {
@@ -145,13 +146,15 @@ export default function Dashboard() {
           onDeleteClick={handleDelete}
         />
 
-        {/* Add/Edit modal */}
-        <ProblemModal
-          problem={currentProblem}
-          onSave={onSave}
-          onClose={handleClose}
-          loading={isAdding || isEditing}
-        />
+        {/* Add/Edit modal – only shown when adding or editing */}
+        {(isAdding || isEditing) && (
+          <ProblemModal
+            problem={currentProblem}
+            onSave={onSave}
+            onClose={handleClose}
+            loading={false}
+          />
+        )}
 
         {/* Toast */}
         <Toast {...toast} />

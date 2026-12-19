@@ -20,6 +20,49 @@ export function solvedDateKeys(problems) {
   return [...keys]
 }
 
+// Map of dateKey -> number of problems solved that day.
+export function solvedCountsByDay(problems) {
+  const counts = {}
+  for (const p of problems) {
+    if (p.status === 'Solved' && p.solvedOn) {
+      const k = dateKey(p.solvedOn)
+      counts[k] = (counts[k] || 0) + 1
+    }
+  }
+  return counts
+}
+
+// Problems solved today (local time).
+export function solvedToday(problems) {
+  const today = dateKey(new Date())
+  return solvedCountsByDay(problems)[today] || 0
+}
+
+// Counts per topic, sorted largest first: [{ topic, count }].
+export function topicCounts(problems) {
+  const map = {}
+  for (const p of problems) {
+    const t = p.topic || 'Other'
+    map[t] = (map[t] || 0) + 1
+  }
+  return Object.entries(map)
+    .map(([topic, count]) => ({ topic, count }))
+    .sort((a, b) => b.count - a.count)
+}
+
+// Counts per difficulty: [{ label: 'Easy'|'Medium'|'Hard', count }].
+export function difficultyCounts(problems) {
+  const counts = { Easy: 0, Medium: 0, Hard: 0 }
+  for (const p of problems) {
+    if (counts[p.difficulty] !== undefined) counts[p.difficulty]++
+  }
+  return [
+    { label: 'Easy', count: counts.Easy },
+    { label: 'Medium', count: counts.Medium },
+    { label: 'Hard', count: counts.Hard },
+  ]
+}
+
 // Sort unique dates ascending; used for streak math.
 function sortedDates(keys) {
   return keys.sort()

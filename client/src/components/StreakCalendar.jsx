@@ -1,6 +1,6 @@
 // StreakCalendar: GitHub-style grid of the last 12 weeks (7 rows × 12 cols).
 // Each square is shaded by how many problems were solved that day (0, 1, 2, 3+).
-import { solvedCountsByDay } from '../utils/stats'
+import { solvedCountsByDay, dayKey } from '../utils/insights'
 
 const TOTAL_WEEKS = 12
 
@@ -31,7 +31,7 @@ export default function StreakCalendar({ problems }) {
     for (let row = 0; row < 7; row++) {
       const d = new Date(start)
       d.setDate(start.getDate() + col * 7 + row)
-      const key = d.toISOString().slice(0, 10)
+      const key = dayKey(d)
       const count = countsByDay[key] || 0
       cells.push(
         <div

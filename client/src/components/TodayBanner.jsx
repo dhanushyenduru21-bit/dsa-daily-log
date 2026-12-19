@@ -1,5 +1,5 @@
 // TodayBanner: shows daily solved count with motivational message.
-import { solvedToday } from '../utils/stats'
+import { solvedToday } from '../utils/insights'
 
 export default function TodayBanner({ problems }) {
   const solved = solvedToday(problems)

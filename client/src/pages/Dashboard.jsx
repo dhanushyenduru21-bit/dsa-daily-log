@@ -1,15 +1,18 @@
-// Dashboard page: loads problems, shows Navbar, StatsCards, Add problem button → ProblemModal.
+// Dashboard page: today banner, stats, insights (calendar + topics), search/filter/sort, problem list, add/edit modal.
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import Navbar from '../components/Navbar'
 import StatsCards from '../components/StatsCards'
 import ProblemList from '../components/ProblemList'
 import ProblemModal from '../components/ProblemModal'
 import Toast from '../components/Toast'
+import TodayBanner from '../components/TodayBanner'
+import StreakCalendar from '../components/StreakCalendar'
+import TopicBreakdown from '../components/TopicBreakdown'
+
+const TOPICS = ['Arrays', 'Strings', 'Linked List', 'Stack/Queue', 'Trees', 'Graphs', 'Dynamic Programming', 'Greedy', 'Binary Search', 'Hashing', 'Math', 'Other']
 
 export default function Dashboard() {
-  const navigate = useNavigate()
   const [problems, setProblems] = useState([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
@@ -40,7 +43,7 @@ export default function Dashboard() {
     setTimeout(() => setToast((t) => ({ ...t, show: false })), 3000)
   }
 
-  // Filters & search
+  // Search, filter and sort
   const filteredProblems = problems
     .filter((p) => {
       const titleMatch = p.title.toLowerCase().includes(searchTerm.toLowerCase())
@@ -54,13 +57,9 @@ export default function Dashboard() {
         const order = { Easy: 0, Medium: 1, Hard: 2 }
         return order[a.difficulty] - order[b.difficulty]
       }
-      if (sortBy === 'timeSpent') return b.timeSpent - a.timeSpent
+      if (sortBy === 'timeSpent') return (b.timeSpent || 0) - (a.timeSpent || 0)
       return 0
     })
-
-  const handleSearch = (e) => setSearchTerm(e.target.value)
-  const handleFilter = (e) => setFilterTopic(e.target.value)
-  const handleSort = (e) => setSortBy(e.target.value)
 
   // Open add modal
   const handleAdd = () => {
@@ -83,6 +82,17 @@ export default function Dashboard() {
       loadProblems()
     } catch (err) {
       showToast(err.response?.data?.message || 'Delete failed', 'error')
+    }
+  }
+
+  // Toggle a problem between Solved and Revisit
+  const handleRevisit = async (id, status) => {
+    try {
+      await api.put(`/problems/${id}`, { status })
+      showToast(status === 'Revisit' ? 'Marked for revisit' : 'Marked as solved', 'success')
+      loadProblems()
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Update failed', 'error')
     }
   }
 
@@ -113,25 +123,32 @@ export default function Dashboard() {
           <button className="btn btn-primary" onClick={handleAdd}>+ Add Problem</button>
         </div>
 
-        {/* Stats */}
+        <TodayBanner problems={problems} />
+
         <StatsCards problems={problems} />
 
-        {/* Search & filters */}
+        {/* Insights: streak calendar + topic breakdown */}
+        <div className="insights-grid">
+          <StreakCalendar problems={problems} />
+          <TopicBreakdown problems={problems} />
+        </div>
+
+        {/* Search, filter and sort */}
         <div className="search-bar">
           <input
             type="text"
             placeholder="Search by title…"
             value={searchTerm}
-            onChange={handleSearch}
+            onChange={(e) => setSearchTerm(e.target.value)}
             className="form-input"
           />
-          <select value={filterTopic} onChange={handleFilter} className="form-select">
+          <select value={filterTopic} onChange={(e) => setFilterTopic(e.target.value)} className="form-select">
             <option value="">All topics</option>
-            {['Arrays','Strings','Linked List','Stack/Queue','Trees','Graphs','Dynamic Programming','Greedy','Binary Search','Hashing','Math','Other'].map((t) => (
+            {TOPICS.map((t) => (
               <option key={t} value={t}>{t}</option>
             ))}
           </select>
-          <select value={sortBy} onChange={handleSort} className="form-select">
+          <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="form-select">
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
             <option value="difficulty">Difficulty</option>
@@ -139,11 +156,11 @@ export default function Dashboard() {
           </select>
         </div>
 
-        {/* Problem list */}
         <ProblemList
           problems={filteredProblems}
           onEditClick={handleEdit}
           onDeleteClick={handleDelete}
+          onRevisitClick={handleRevisit}
         />
 
         {/* Add/Edit modal – only shown when adding or editing */}
@@ -156,7 +173,6 @@ export default function Dashboard() {
           />
         )}
 
-        {/* Toast */}
         <Toast {...toast} />
       </main>
     </div>

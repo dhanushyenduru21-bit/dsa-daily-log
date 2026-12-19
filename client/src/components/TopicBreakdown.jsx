@@ -1,11 +1,11 @@
 // TopicBreakdown: horizontal bars per topic (largest first) plus difficulty split.
-import { topicCounts, difficultyCounts } from '../utils/stats'
-
+import { topicCounts, difficultyCounts } from '../utils/insights'
 export default function TopicBreakdown({ problems }) {
   const topics = topicCounts(problems)
   const difficulties = difficultyCounts(problems)
 
   const maxCount = topics.length ? Math.max(...topics.map((t) => t.count)) : 0
+  const maxDiff = Math.max(0, ...difficulties.map((d) => d.count))
 
   return (
     <div className="topic-breakdown card">
@@ -31,7 +31,10 @@ export default function TopicBreakdown({ problems }) {
             <div key={d.label} className="difficulty-row">
               <span className={`badge ${d.label.toLowerCase()}`}>{d.label}</span>
               <div className="bar-track small">
-                <div className={`bar-fill ${d.label.toLowerCase()}`} />
+               <div
+                  className={`bar-fill ${d.label.toLowerCase()}`}
+                  style={{ width: `${maxDiff ? (d.count / maxDiff) * 100 : 0}%` }}
+                />
               </div>
               <span className="topic-count">{d.count}</span>
             </div>

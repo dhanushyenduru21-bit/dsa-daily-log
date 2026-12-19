@@ -4,8 +4,6 @@ A full-stack MERN application for logging daily DSA (Data Structures & Algorithm
 
 Built as a technical assessment for the **Software Developer Intern** role at **Frigga Cloud Labs**, using the **Code0 (CodeZero) VS Code extension** as the AI development assistant.
 
-> Note: the repository is named `job-tracker` because I started with a job tracker idea and switched to the DSA Daily Log to build something more personal and unique. The app inside is the DSA Daily Log.
-
 ---
 
 ## Features
@@ -56,7 +54,7 @@ Built as a technical assessment for the **Software Developer Intern** role at **
 ## Architecture
 
 ```
-job-tracker/
+dsa-daily-log/
 ├── server/                     # Express + MongoDB API
 │   ├── config/db.js            # MongoDB connection
 │   ├── models/
@@ -115,8 +113,8 @@ job-tracker/
 **Requirements:** Node.js 18+ and a MongoDB Atlas cluster (the free tier works).
 
 ```bash
-git clone https://github.com/dhanushyenduru21-bit/job-tracker.git
-cd job-tracker
+git clone https://github.com/dhanushyenduru21-bit/dsa-daily-log.git
+cd dsa-daily-log
 ```
 
 **Backend**
